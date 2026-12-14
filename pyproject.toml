@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "payroll-testkit"
+version = "0.1.0"
+description = "Property-based and differential testing for payroll and time-tracking systems."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Sergey Perlov" }]
+keywords = ["payroll", "testing", "qa", "property-based-testing", "hypothesis", "pytest", "overtime"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: Hypothesis",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = ["hypothesis>=6.100"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/payroll_testkit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "examples"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# Naive datetimes are intentional: payroll rules work on local wall-clock time.
+select = ["E", "F", "I", "UP", "B"]

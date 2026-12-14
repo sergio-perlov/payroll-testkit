@@ -1,0 +1,121 @@
+# payroll-testkit
+
+**Find payroll bugs before your customers' paychecks do.**
+
+`payroll-testkit` is a Python toolkit for QA engineers who test payroll and time-tracking systems.
+Instead of hand-writing a few hundred examples, you describe *what must always be true* —
+and the toolkit generates thousands of realistic, edge-case-heavy timesheets to try to break your system.
+
+It works with any system, in any language: call it as a Python function, over HTTP, or through your UI tests.
+
+> Status: early alpha (0.1). APIs may change. Feedback and contributions are very welcome.
+
+## Why
+
+Payroll bugs are expensive and hard to spot:
+
+- an overtime threshold checked with `>` instead of `>=`, or ignoring the last few minutes;
+- money computed in `float`, losing a cent here and there across thousands of employees;
+- shifts that cross midnight attributed to the wrong day;
+- totals that don't match the lines on the payslip.
+
+Example-based tests rarely hit these edges. Property-based testing (via [Hypothesis](https://hypothesis.readthedocs.io/))
+and differential testing against a small reference model do.
+
+## What's inside
+
+| Module | What it gives you |
+|---|---|
+| `strategies` | Hypothesis generators: shifts (incl. overnight), workweeks, weeks that land within minutes of an overtime threshold |
+| `rules` | Reference overtime rules: US weekly (FLSA-style), daily tiered (e.g. 125% / 150%), fully configurable |
+| `oracle` | `ReferenceCalculator` — a small, readable expected-pay model built from a rule |
+| `properties` | Ready checks: gross = sum of lines, net = gross − deductions, no negatives, deterministic, more work never pays less, matches oracle |
+| `diff` | Line-by-line discrepancy report (by pay code, gross, net) |
+| `adapters` | Plug in your system: a Python function or an HTTP/JSON API (stdlib only) |
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"   # PyPI release coming soon
+```
+
+```python
+from hypothesis import given
+from payroll_testkit import ReferenceCalculator, HttpPayrollSystem, PayResult
+from payroll_testkit.rules import WeeklyOvertime
+from payroll_testkit.strategies import boundary_workweeks
+from payroll_testkit.properties import check_matches_oracle, check_all_invariants
+from decimal import Decimal
+
+oracle = ReferenceCalculator(WeeklyOvertime(threshold_hours=40))
+
+system = HttpPayrollSystem(
+    url="https://staging.example.com/api/payroll/calculate",
+    to_request=lambda ts: {
+        "employeeId": ts.employee_id,
+        "rate": str(ts.hourly_rate),
+        "shifts": [{"start": s.start.isoformat(), "end": s.end.isoformat(),
+                    "breakMinutes": s.unpaid_break_minutes} for s in ts.shifts],
+    },
+    from_response=lambda data: PayResult(gross=Decimal(data["gross"]), net=Decimal(data["net"])),
+)
+
+@given(boundary_workweeks(threshold_hours=40))
+def test_overtime_threshold(timesheet):
+    check_all_invariants(system, timesheet)
+    check_matches_oracle(system, oracle, timesheet)
+```
+
+When something is wrong, Hypothesis shrinks the failure to a minimal timesheet and you get a report like:
+
+```
+Payroll discrepancies for 40.5h at 31.45/h:
+  REG        expected    1258.00  actual    1273.72  diff +15.72
+  OT150      expected      23.59  actual          0  diff -23.59
+  GROSS      expected    1281.59  actual    1273.72  diff -7.87
+  NET        expected    1281.59  actual    1273.72  diff -7.87
+```
+
+## Demo: catching real bugs
+
+`examples/buggy_payroll.py` contains two classic bugs (overtime check that drops minutes, float money).
+`examples/test_demo_buggy_system.py` finds both. The tests are marked `xfail(strict=True)`,
+so CI is green *because* the bugs are found.
+
+```bash
+pytest examples -v
+python examples/run_demo.py
+```
+
+Remove the `xfail` markers and Hypothesis shrinks each bug to a minimal case on its own:
+
+```
+5 shifts, 40.0167h at 7.25/h          <- one minute over the threshold
+  OT150      expected       0.18  actual          0  diff -0.18
+
+1 shifts, 0.5000h at 7.25/h           <- 3.625 rounded with float round()
+  REG        expected       3.63  actual       3.62  diff -0.01
+```
+
+## Rules are configurable — and not legal advice
+
+The bundled rules are simplified reference models for testing. Thresholds, multipliers and rounding
+are parameters, because they depend on country, state, contract and work arrangement.
+Always confirm the expected behaviour with your payroll or legal team.
+
+## Roadmap
+
+- [ ] More rule packs (California daily overtime, night shifts, holiday premiums, proration)
+- [ ] pytest plugin with ready-made fixtures
+- [ ] Deductions and tax-table modules
+- [ ] Evaluating AI agents that answer payroll questions against the oracle
+- [ ] Allure 3 plugin: money-discrepancy dashboards
+- [ ] Publish to PyPI
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Rule packs for new countries are especially welcome.
+
+## License
+
+MIT
