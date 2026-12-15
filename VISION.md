@@ -136,9 +136,9 @@ Status legend: ✅ done · 🔜 next · ⏳ later
 - [ ] Invariants: deduction ordering, caps respected, net never above gross
 
 ### Phase 4 — Proof in the wild (v0.5) ⏳
-- [ ] Run the toolkit against at least one open-source payroll system (e.g. Frappe HRMS)
+- [x] Run the toolkit against at least one open-source payroll system (e.g. Frappe HRMS) — Frappe HRMS v16, `integrations/frappe_hrms/`
 - [ ] Report real bugs upstream (with minimal reproducible examples); submit fixes where possible
-- [ ] `docs/bugs-found.md`: public log of bugs found, with links to upstream issues
+- [x] `docs/bugs-found.md`: public log of bugs found, with links to upstream issues (log started; links added as issues are filed)
 - [ ] 1–2 written case studies (synthetic data only)
 
 **Done when:** at least 3 real, confirmed upstream issues found by the toolkit.
@@ -203,5 +203,4 @@ Keep evidence of each metric (screenshots, links, letters) in a private folder o
 
 - Package name on PyPI: confirm `payroll-testkit` is free.
 - License: MIT now; consider Apache-2.0 (explicit patent grant) before v1.0 if companies ask.
-- Which open-source payroll system to target first in Phase 4 (Frappe HRMS vs others)?
 - pytest plugin auto-registration via entry point vs explicit import?
