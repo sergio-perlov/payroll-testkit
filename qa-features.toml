@@ -1,0 +1,125 @@
+# Feature catalog for QA Console's "Feature coverage" view.
+#
+# Each feature lists the scenarios that must hold for it to be trusted, and the tests that check each one
+# (pytest node ids, relative to the repo root; parametrized cases match automatically; `*` is a wildcard).
+# A scenario with no tests is an honest gap: it shows as "not covered" until a test is written.
+# Uncovered scenarios below come from the VISION.md roadmap (Phases 1–3). Synthetic data only.
+
+# ------------------------------------------------------------------ Frappe HRMS (system under test)
+
+[[feature]]
+id = "hrms-overtime"
+name = "HRMS · Overtime pay"
+owner = "payroll"
+scenarios = [
+  { title = "Daily threshold: 1 minute below, at and above 8h", tests = ["integrations/frappe_hrms/test_overtime.py::test_daily_threshold_boundaries"] },
+  { title = "Unpaid break splits the working day", tests = ["integrations/frappe_hrms/test_overtime.py::test_unpaid_break_splits_the_day"] },
+  { title = "Shift past midnight stays on its start day", tests = ["integrations/frappe_hrms/test_overtime.py::test_shift_past_midnight_stays_on_start_day"] },
+  { title = "Generated weeks match the oracle", tests = ["integrations/frappe_hrms/test_overtime.py::test_generated_weeks_match_oracle"] },
+  { title = "Weekend overtime uses the weekend multiplier", tests = ["integrations/frappe_hrms/test_bughunt.py::test_weekend_overtime_uses_weekend_multiplier"] },
+  { title = "Night shift overtime", tests = ["integrations/frappe_hrms/test_bughunt.py::test_night_shift_overtime"] },
+  { title = "Component-based rate does not depend on month length", tests = ["integrations/frappe_hrms/test_bughunt.py::test_component_based_rate_does_not_depend_on_month_length"] },
+  { title = "Cancelling an Overtime Slip cancels the payment", tests = ["integrations/frappe_hrms/test_bughunt.py::test_cancelling_overtime_slip_cancels_the_payment"] },
+  { title = "Holiday overtime premium", tests = [] },
+]
+
+[[feature]]
+id = "hrms-salary-slip"
+name = "HRMS · Salary slip & proration"
+owner = "payroll"
+scenarios = [
+  { title = "Joining date boundaries prorate correctly", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_joining_boundaries"] },
+  { title = "Relieving date boundaries prorate correctly", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_relieving_boundaries"] },
+  { title = "Join and leave in the same month", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_join_and_leave_in_same_month"] },
+  { title = "Generated proration matches the oracle", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_generated_proration"] },
+  { title = "API response equals the stored slip", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_insert_response_matches_stored_slip"] },
+  { title = "Mid-month rate change", tests = [] },
+]
+
+[[feature]]
+id = "hrms-timesheet"
+name = "HRMS · Hourly pay via Timesheet"
+owner = "payroll"
+scenarios = [
+  { title = "Minute precision of logged time", tests = ["integrations/frappe_hrms/test_timesheet.py::test_minute_precision"] },
+  { title = "Mid-month joiner is paid for every logged hour", tests = ["integrations/frappe_hrms/test_timesheet.py::test_mid_month_joiner_is_paid_for_every_logged_hour"] },
+  { title = "Timesheet crossing month end", tests = ["integrations/frappe_hrms/test_timesheet.py::test_timesheet_crossing_month_end"] },
+  { title = "Generated month matches the oracle", tests = ["integrations/frappe_hrms/test_timesheet.py::test_generated_month"] },
+]
+
+[[feature]]
+id = "hrms-api-contract"
+name = "HRMS · API contract"
+owner = "integrations"
+scenarios = [
+  { title = "Numbers go on the wire as JSON numbers", tests = ["integrations/frappe_hrms/test_models.py::test_numbers_go_on_the_wire_as_json_numbers_not_strings", "integrations/frappe_hrms/test_models.py::test_number_arriving_as_string_is_reported"] },
+  { title = "Empty Overtime Slip is rejected before sending", tests = ["integrations/frappe_hrms/test_models.py::test_empty_overtime_slip_is_rejected_locally"] },
+  { title = "Negative and unknown values are rejected", tests = ["integrations/frappe_hrms/test_models.py::test_negative_overtime_is_rejected", "integrations/frappe_hrms/test_models.py::test_unknown_field_and_bad_log_type_are_rejected"] },
+]
+
+# ------------------------------------------------------------------ payroll-testkit core
+
+[[feature]]
+id = "money"
+name = "Money & rounding"
+owner = "core"
+scenarios = [
+  { title = "Floats are rejected; half-up rounding", tests = ["tests/test_model.py::test_money_rejects_float_and_rounds_half_up"] },
+  { title = "Oracle rounds each line half-up", tests = ["tests/test_rules_and_oracle.py::test_oracle_rounds_each_line_half_up"] },
+  { title = "Configurable time-rounding policies (15 min, 7-minute rule)", tests = [] },
+]
+
+[[feature]]
+id = "time-model"
+name = "Shifts & time model"
+owner = "core"
+scenarios = [
+  { title = "Shift hours are exact", tests = ["tests/test_model.py::test_shift_hours_are_exact"] },
+  { title = "Invalid shifts are rejected", tests = ["tests/test_model.py::test_invalid_shifts_are_rejected"] },
+  { title = "Overnight shift belongs to its start day", tests = ["tests/test_model.py::test_overnight_shift_belongs_to_start_day"] },
+  { title = "Timesheet groups minutes by day", tests = ["tests/test_model.py::test_timesheet_groups_minutes_by_day"] },
+  { title = "Timezone-aware shifts and DST transitions", tests = [] },
+]
+
+[[feature]]
+id = "overtime-rules"
+name = "Overtime rules (oracle)"
+owner = "core"
+scenarios = [
+  { title = "Weekly overtime split", tests = ["tests/test_rules_and_oracle.py::test_weekly_overtime_split", "tests/test_rules_and_oracle.py::test_oracle_weekly_amounts"] },
+  { title = "Daily tiers", tests = ["tests/test_rules_and_oracle.py::test_daily_tiers", "tests/test_rules_and_oracle.py::test_daily_tier_requires_open_last_tier"] },
+  { title = "Boundary weeks land near the threshold", tests = ["tests/test_properties.py::test_boundary_weeks_land_near_threshold"] },
+  { title = "7th consecutive day rule", tests = [] },
+  { title = "Weekly + daily combined without double pay", tests = [] },
+]
+
+[[feature]]
+id = "properties"
+name = "Invariants & comparison"
+owner = "core"
+scenarios = [
+  { title = "More work never pays less", tests = ["tests/test_properties.py::test_more_work_never_pays_less_for_reference"] },
+  { title = "Reference satisfies all invariants", tests = ["tests/test_properties.py::test_reference_satisfies_invariants"] },
+  { title = "Diff lists line, gross and net", tests = ["tests/test_properties.py::test_compare_lists_line_gross_and_net"] },
+  { title = "Inconsistent results are reported", tests = ["tests/test_properties.py::test_inconsistent_results_are_reported", "tests/test_properties.py::test_system_identical_to_oracle_passes"] },
+  { title = "Split minutes sum to total minutes for every rule", tests = [] },
+]
+
+[[feature]]
+id = "deductions"
+name = "Deductions & net pay"
+owner = "core"
+scenarios = [
+  { title = "Fixed, percentage and capped deductions", tests = [] },
+  { title = "Pre-/post-tax ordering", tests = [] },
+  { title = "Net never above gross", tests = [] },
+]
+
+[[feature]]
+id = "adapters"
+name = "System adapters"
+owner = "integrations"
+scenarios = [
+  { title = "HTTP adapter round trip", tests = ["tests/test_http_adapter.py::test_http_adapter_round_trip"] },
+  { title = "Playwright UI example", tests = [] },
+]

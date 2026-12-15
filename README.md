@@ -1,5 +1,14 @@
 # payroll-testkit
 
+[![CI](https://github.com/sergio-perlov/payroll-testkit/actions/workflows/ci.yml/badge.svg)](https://github.com/sergio-perlov/payroll-testkit/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+[![Hypothesis](https://img.shields.io/badge/property--based-Hypothesis-6E40C9)](https://hypothesis.readthedocs.io/)
+![pytest](https://img.shields.io/badge/pytest-ready-0A9EDC?logo=pytest&logoColor=white)
+[![Real bugs found](https://img.shields.io/badge/real%20bugs%20found-4%20in%20Frappe%20HRMS-DC3C3D)](docs/bugs-found.md)
+![Money is Decimal](https://img.shields.io/badge/money-Decimal%2C%20never%20float-E2B547)
+[![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Find payroll bugs before your customers' paychecks do.**
 
 `payroll-testkit` is a Python toolkit for QA engineers who test payroll and time-tracking systems.
@@ -7,6 +16,11 @@ Instead of hand-writing a few hundred examples, you describe *what must always b
 and the toolkit generates thousands of realistic, edge-case-heavy timesheets to try to break your system.
 
 It works with any system, in any language: call it as a Python function, over HTTP, or through your UI tests.
+
+![A real overtime bug found in Frappe HRMS v16](docs/screenshots/hrms-bug.png)
+
+*A real bug the toolkit found in [Frappe HRMS](https://github.com/frappe/hrms) v16 (synthetic lab data): one minute
+of overtime is paid as 0.02h. More in [`docs/bugs-found.md`](docs/bugs-found.md).*
 
 > Status: early alpha (0.1). APIs may change. Feedback and contributions are very welcome.
 
@@ -87,7 +101,9 @@ pytest examples -v
 python examples/run_demo.py
 ```
 
-Remove the `xfail` markers and Hypothesis shrinks each bug to a minimal case on its own:
+Remove the `xfail` markers (or run `pytest examples --runxfail`) and Hypothesis shrinks each bug to a minimal case on its own:
+
+![Hypothesis shrinks a failing week to 40 hours and 1 minute](docs/screenshots/demo-shrink.png)
 
 ```
 5 shifts, 40.0167h at 7.25/h          <- one minute over the threshold
@@ -96,6 +112,13 @@ Remove the `xfail` markers and Hypothesis shrinks each bug to a minimal case on 
 1 shifts, 0.5000h at 7.25/h           <- 3.625 rounded with float round()
   REG        expected       3.63  actual       3.62  diff -0.01
 ```
+
+## See it on a dashboard
+
+Results, money at risk and **feature coverage** (`qa-features.toml`: which product features are checked, which
+fail, which have no test yet) can stream live to [QA Console](https://github.com/sergio-perlov/qa-console):
+
+![Feature coverage in QA Console](docs/screenshots/qa-console-feature-coverage.png)
 
 ## Rules are configurable — and not legal advice
 
