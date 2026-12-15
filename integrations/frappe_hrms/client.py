@@ -16,7 +16,12 @@ from typing import Any
 
 
 class FrappeError(RuntimeError):
-    """The server refused a request. ``message`` is the server's own explanation."""
+    """The server refused a request. ``message`` is the server's own explanation.
+
+    ``status`` is the HTTP code: 4xx means HRMS validated and refused the input, 5xx means it crashed on it.
+    """
+
+    status: int = 0
 
 
 def _loads(raw: bytes) -> Any:
@@ -57,7 +62,9 @@ class FrappeClient:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 return _loads(response.read())
         except urllib.error.HTTPError as exc:
-            raise FrappeError(_explain(exc)) from None
+            error = FrappeError(_explain(exc))
+            error.status = exc.code
+            raise error from None
 
     # --- documents -------------------------------------------------------------------------
     def get(self, doctype: str, name: str) -> dict[str, Any]:
@@ -91,6 +98,12 @@ class FrappeClient:
         return self.submit(created["doctype"], created["name"])
 
     # --- methods ---------------------------------------------------------------------------
+    def cancel(self, doctype: str, name: str) -> Any:
+        return self.call("frappe.client.cancel", doctype=doctype, name=name)
+
+    def delete(self, doctype: str, name: str) -> Any:
+        return self._request("DELETE", f"/api/resource/{_q(doctype)}/{_q(name)}")
+
     def call(self, method: str, **kwargs: Any) -> Any:
         return self._request("POST", f"/api/method/{method}", kwargs).get("message")
 
