@@ -112,7 +112,7 @@ Status legend: ✅ done · 🔜 next · ⏳ later
 - [ ] pytest plugin: fixtures (`payroll_oracle`, `payroll_system`), markers, CLI options (e.g. `--payroll-examples`)
 - [ ] Type checking: `mypy --strict` passes; `py.typed` marker
 - [ ] Test coverage ≥ 90% (`pytest-cov` in CI)
-- [ ] Invariant: rule split minutes sum to total minutes (property test for every rule)
+- [x] Invariant: rule split minutes sum to total minutes (property test for every rule)
 - [ ] Examples: HTTP API against a local fake server; Playwright UI example
 - [ ] `CHANGELOG.md`, semantic versioning
 - [ ] Publish to PyPI (check name availability first)
@@ -124,9 +124,9 @@ Status legend: ✅ done · 🔜 next · ⏳ later
 - [ ] Multi-week periods (biweekly, semi-monthly, monthly) with workweek boundaries
 - [ ] Mid-period rate change; mid-period hire/termination proration
 - [ ] California-style daily overtime + 7th consecutive day rule
-- [ ] Night-shift and holiday premiums
+- [x] Night-shift and holiday premiums (`NightAwareNorm`, `RestDays`; Israel pack)
 - [ ] Time-rounding policies (e.g. nearest 15 min, 7-minute rule) as configurable inputs
-- [ ] Composable rules (combine weekly + daily without double-paying)
+- [x] Composable rules (combine weekly + daily without double-paying) — `TieredOvertime`
 
 **Done when:** each rule has boundary tests, a documented public source, and a demo bug it catches.
 

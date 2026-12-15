@@ -8,10 +8,25 @@ from __future__ import annotations
 import os
 
 import pytest
+from hypothesis import HealthCheck, Phase, settings
 
 from .client import FrappeClient
 from .lab import ensure_lab
 from .system import FrappeHrmsOvertime
+
+# Hypothesis profiles for a live HRMS (every example is several real API calls):
+#   hrms       - default: 15 examples per generated test, no deadline, shrink on failure
+#   hrms-deep  - nightly: 300 examples, explain phase on, for bug hunting
+#   hrms-quick - smoke: 3 examples
+_common = dict(deadline=None, suppress_health_check=[HealthCheck.too_slow, HealthCheck.function_scoped_fixture],
+               derandomize=False, print_blob=True)
+settings.register_profile("hrms", max_examples=int(os.environ.get("HRMS_EXAMPLES", "15")), **_common)
+settings.register_profile("hrms-deep", max_examples=300,
+                          phases=[Phase.explicit, Phase.reuse, Phase.generate, Phase.target, Phase.shrink,
+                                  Phase.explain], **_common)
+settings.register_profile("hrms-quick", max_examples=3, **_common)
+settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "hrms"))
+
 
 
 @pytest.fixture(scope="session")

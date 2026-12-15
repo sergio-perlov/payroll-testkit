@@ -27,3 +27,8 @@ class WeeklyOvertime:
         threshold = self.threshold_hours * 60
         total = timesheet.total_minutes
         return {"REG": min(total, threshold), "OT150": max(total - threshold, 0)}
+
+
+def us_flsa(threshold_hours: int = 40) -> WeeklyOvertime:
+    """US federal pack: 1.5x above ``threshold_hours`` per workweek."""
+    return WeeklyOvertime(threshold_hours=threshold_hours)
