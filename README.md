@@ -1,5 +1,14 @@
 # payroll-testkit
 
+[![CI](https://github.com/sergio-perlov/payroll-testkit/actions/workflows/ci.yml/badge.svg)](https://github.com/sergio-perlov/payroll-testkit/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+[![Hypothesis](https://img.shields.io/badge/property--based-Hypothesis-6E40C9)](https://hypothesis.readthedocs.io/)
+![pytest](https://img.shields.io/badge/pytest-ready-0A9EDC?logo=pytest&logoColor=white)
+[![Real bugs found](https://img.shields.io/badge/real%20bugs%20found-4%20in%20Frappe%20HRMS-DC3C3D)](docs/bugs-found.md)
+![Money is Decimal](https://img.shields.io/badge/money-Decimal%2C%20never%20float-E2B547)
+[![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Find payroll bugs before your customers' paychecks do.**
 
 `payroll-testkit` is a Python toolkit for QA engineers who test payroll and time-tracking systems.
