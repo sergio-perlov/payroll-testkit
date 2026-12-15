@@ -20,6 +20,12 @@ scenarios = [
   { title = "Night shift overtime", tests = ["integrations/frappe_hrms/test_bughunt.py::test_night_shift_overtime"] },
   { title = "Component-based rate does not depend on month length", tests = ["integrations/frappe_hrms/test_bughunt.py::test_component_based_rate_does_not_depend_on_month_length"] },
   { title = "Cancelling an Overtime Slip cancels the payment", tests = ["integrations/frappe_hrms/test_bughunt.py::test_cancelling_overtime_slip_cancels_the_payment"] },
+  { title = "API · paid minutes 6h–10h, every minute (BVA)", tests = ["integrations/frappe_hrms/test_api_overtime_calc.py::test_paid_minutes_boundaries"] },
+  { title = "API · hourly rate equivalence classes", tests = ["integrations/frappe_hrms/test_api_overtime_calc.py::test_rate_classes"] },
+  { title = "API · multiplier equivalence classes", tests = ["integrations/frappe_hrms/test_api_overtime_calc.py::test_multiplier_classes"] },
+  { title = "API · unpaid break boundaries", tests = ["integrations/frappe_hrms/test_api_overtime_calc.py::test_unpaid_break"] },
+  { title = "API · days per week, weekend, start time", tests = ["integrations/frappe_hrms/test_api_overtime_calc.py::test_days_per_week", "integrations/frappe_hrms/test_api_overtime_calc.py::test_weekend_multiplier", "integrations/frappe_hrms/test_api_overtime_calc.py::test_start_time_classes"] },
+  { title = "API · Hypothesis-generated weeks and days", tests = ["integrations/frappe_hrms/test_api_overtime_calc.py::test_generated_weeks", "integrations/frappe_hrms/test_api_overtime_calc.py::test_generated_single_day"] },
   { title = "Holiday overtime premium", tests = [] },
 ]
 
@@ -33,6 +39,11 @@ scenarios = [
   { title = "Join and leave in the same month", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_join_and_leave_in_same_month"] },
   { title = "Generated proration matches the oracle", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_generated_proration"] },
   { title = "API response equals the stored slip", tests = ["integrations/frappe_hrms/test_salary_slip.py::test_insert_response_matches_stored_slip"] },
+  { title = "API · joining on every day of 28/30/31-day months", tests = ["integrations/frappe_hrms/test_api_salary_slip_calc.py::test_joining_day"] },
+  { title = "API · relieving on every day of the month", tests = ["integrations/frappe_hrms/test_api_salary_slip_calc.py::test_relieving_day"] },
+  { title = "API · base salary equivalence classes", tests = ["integrations/frappe_hrms/test_api_salary_slip_calc.py::test_base_classes"] },
+  { title = "API · join and leave in the same month", tests = ["integrations/frappe_hrms/test_api_salary_slip_calc.py::test_join_and_leave_same_month"] },
+  { title = "API · Hypothesis-generated slips", tests = ["integrations/frappe_hrms/test_api_salary_slip_calc.py::test_generated_slips"] },
   { title = "Mid-month rate change", tests = [] },
 ]
 
@@ -45,6 +56,11 @@ scenarios = [
   { title = "Mid-month joiner is paid for every logged hour", tests = ["integrations/frappe_hrms/test_timesheet.py::test_mid_month_joiner_is_paid_for_every_logged_hour"] },
   { title = "Timesheet crossing month end", tests = ["integrations/frappe_hrms/test_timesheet.py::test_timesheet_crossing_month_end"] },
   { title = "Generated month matches the oracle", tests = ["integrations/frappe_hrms/test_timesheet.py::test_generated_month"] },
+  { title = "API · logged-minute boundaries × rate classes", tests = ["integrations/frappe_hrms/test_api_timesheet_calc.py::test_logged_minutes"] },
+  { title = "API · hour rate classes and number of logs", tests = ["integrations/frappe_hrms/test_api_timesheet_calc.py::test_hour_rate_classes", "integrations/frappe_hrms/test_api_timesheet_calc.py::test_number_of_logs"] },
+  { title = "API · joining on every day of the month", tests = ["integrations/frappe_hrms/test_api_timesheet_calc.py::test_joining_day"] },
+  { title = "API · 6-decimal hours do not change pay", tests = ["integrations/frappe_hrms/test_api_timesheet_calc.py::test_hours_precision_does_not_lose_a_cent"] },
+  { title = "API · Hypothesis-generated months", tests = ["integrations/frappe_hrms/test_api_timesheet_calc.py::test_generated_months"] },
 ]
 
 [[feature]]
@@ -55,6 +71,28 @@ scenarios = [
   { title = "Numbers go on the wire as JSON numbers", tests = ["integrations/frappe_hrms/test_models.py::test_numbers_go_on_the_wire_as_json_numbers_not_strings", "integrations/frappe_hrms/test_models.py::test_number_arriving_as_string_is_reported"] },
   { title = "Empty Overtime Slip is rejected before sending", tests = ["integrations/frappe_hrms/test_models.py::test_empty_overtime_slip_is_rejected_locally"] },
   { title = "Negative and unknown values are rejected", tests = ["integrations/frappe_hrms/test_models.py::test_negative_overtime_is_rejected", "integrations/frappe_hrms/test_models.py::test_unknown_field_and_bad_log_type_are_rejected"] },
+]
+
+[[feature]]
+id = "hrms-state-transitions"
+name = "HRMS · Document lifecycle & money"
+owner = "payroll"
+scenarios = [
+  { title = "State × action table for 5 payroll doctypes", tests = ["integrations/frappe_hrms/test_api_state_transitions.py::test_transition_table"] },
+  { title = "Only submitted payments are paid", tests = ["integrations/frappe_hrms/test_api_state_transitions.py::test_submitted_payment_is_paid", "integrations/frappe_hrms/test_api_state_transitions.py::test_draft_payment_is_not_paid", "integrations/frappe_hrms/test_api_state_transitions.py::test_cancelled_payment_is_not_paid", "integrations/frappe_hrms/test_api_state_transitions.py::test_several_submitted_payments_add_up"] },
+  { title = "Amended payment pays the new amount", tests = ["integrations/frappe_hrms/test_api_state_transitions.py::test_amended_payment_pays_the_new_amount"] },
+  { title = "Overtime Slip → Additional Salary → Salary Slip lifecycle", tests = ["integrations/frappe_hrms/test_api_state_transitions.py::test_submitted_overtime_slip_creates_one_payment_with_the_right_amount", "integrations/frappe_hrms/test_api_state_transitions.py::test_overtime_slip_cannot_be_cancelled_while_its_payment_is_submitted", "integrations/frappe_hrms/test_api_state_transitions.py::test_cancelling_payment_then_overtime_slip_removes_overtime_from_pay"] },
+  { title = "Hypothesis state machine: slip pays exactly the submitted payments", tests = ["integrations/frappe_hrms/test_api_state_transitions.py::test_payment_lifecycle_state_machine"] },
+]
+
+[[feature]]
+id = "hrms-input-validation"
+name = "HRMS · API input validation"
+owner = "integrations"
+scenarios = [
+  { title = "Money fields: valid / string / negative / text / null / bool / list / object / overflow", tests = ["integrations/frappe_hrms/test_api_input_validation.py::test_additional_salary_amount", "integrations/frappe_hrms/test_api_input_validation.py::test_salary_structure_assignment_base", "integrations/frappe_hrms/test_api_input_validation.py::test_overtime_type_multiplier", "integrations/frappe_hrms/test_api_input_validation.py::test_overtime_type_hourly_rate", "integrations/frappe_hrms/test_api_input_validation.py::test_timesheet_hours"] },
+  { title = "Date fields: valid / impossible / text / null / number", tests = ["integrations/frappe_hrms/test_api_input_validation.py::test_additional_salary_payroll_date", "integrations/frappe_hrms/test_api_input_validation.py::test_employee_checkin_time"] },
+  { title = "Enumerations: check-in log type", tests = ["integrations/frappe_hrms/test_api_input_validation.py::test_employee_checkin_log_type"] },
 ]
 
 # ------------------------------------------------------------------ payroll-testkit core
