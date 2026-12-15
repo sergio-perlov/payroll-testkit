@@ -184,3 +184,41 @@ def test_israel_more_work_never_pays_less(ts: Timesheet, extra: int) -> None:
     longer = Timesheet(ts.employee_id, ts.hourly_rate, ts.shifts[:-1] + (
         Shift(last.start, last.end + timedelta(minutes=extra), last.unpaid_break_minutes),))
     assert calc.calculate(longer).gross >= calc.calculate(ts).gross
+
+
+# --- per-weekday norm: Israel 5-day week = 4 x 8.6h + one 7.6h day (Thursday) = 42h --------------------------
+THU = date(2026, 1, 8)
+
+
+@pytest.mark.parametrize(("minutes", "reg", "ot"), [(455, 455, 0), (456, 456, 0), (457, 456, 1)])
+def test_israel_fifth_day_is_7_6_hours(minutes: int, reg: int, ot: int) -> None:
+    split = israel_hours_of_work().split_minutes(sheet(day(THU, minutes)))
+    assert (split["REG"], split["OT125"]) == (reg, ot)
+
+
+def test_israel_full_five_day_week_has_no_overtime() -> None:
+    week = [day(SUN + timedelta(days=i), 516) for i in range(4)] + [day(THU, 456)]
+    assert israel_hours_of_work().split_minutes(sheet(*week)) == {
+        "REG": 2520, "OT125": 0, "OT150": 0, "REST150": 0, "REST175": 0, "REST200": 0}
+
+
+def test_israel_short_day_is_configurable() -> None:
+    split = israel_hours_of_work(short_weekday=6).split_minutes(sheet(day(SUN, 457)))  # Sunday as the short day
+    assert (split["REG"], split["OT125"]) == (456, 1)
+
+
+def test_israel_six_day_week_has_no_short_day() -> None:
+    split = israel_hours_of_work(days_per_week=6).split_minutes(sheet(day(THU, 480)))
+    assert (split["REG"], split["OT125"]) == (480, 0)
+
+
+def test_night_norm_wins_over_the_short_day() -> None:
+    split = israel_hours_of_work().split_minutes(sheet(day(THU, 421, time(22))))
+    assert (split["REG"], split["OT125"]) == (420, 1)
+
+
+@pytest.mark.parametrize(("weekday", "norm"), [(0, 516), (3, 456)])
+def test_night_aware_norm_by_weekday(weekday: int, norm: int) -> None:
+    rule = NightAwareNorm(day_minutes=516, night_minutes=420, by_weekday={3: 456})
+    on = SUN + timedelta(days=(weekday - SUN.weekday()) % 7)
+    assert rule.regular_minutes(on, [day(on, 60)]) == norm

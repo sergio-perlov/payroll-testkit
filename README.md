@@ -127,14 +127,14 @@ Rules are assembled from small generic blocks, so a new country is a short file,
 | Block | What it models |
 |---|---|
 | `Ladder` | overtime tiers climbed in order, e.g. 2h at 125%, then 150% |
-| `FixedNorm` / `NightAwareNorm` | the day's regular minutes; a shorter norm when a shift has ≥ 2h at night |
+| `FixedNorm` / `NightAwareNorm` | the day's regular minutes, per weekday if needed; a shorter norm when a shift has ≥ 2h at night |
 | `RestDays` | weekly rest days and user-supplied holidays, paid by their own ladder |
 | `TieredOvertime(weekly_regular_cap=…)` | combines them; minutes beyond the weekly cap become overtime, never counted twice |
 
 | Pack | Rule |
 |---|---|
 | `us_flsa()` | 1.5× above 40h per workweek |
-| `israel_hours_of_work(days_per_week=5)` | 8.6h/8h day, 7h night, 42h week, 125% → 150%, rest day 150% → 175% → 200% |
+| `israel_hours_of_work(days_per_week=5)` | 5-day week: 4 × 8.6h + 7.6h Thursday (6-day: 8h), 7h night, 42h week, 125% → 150%, rest day 150% → 175% → 200% |
 
 ```python
 from payroll_testkit.rules import FixedNorm, Ladder, RestDays, TieredOvertime
