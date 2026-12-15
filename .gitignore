@@ -6,3 +6,6 @@ __pycache__/
 .ruff_cache/
 dist/
 build/
+
+# local MCP wiring: holds an absolute path to the qa-console install (qa-console init-agent writes it)
+.mcp.json
