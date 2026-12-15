@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Property-based and differential testing for payroll and time-tracking systems."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Sergey Perlov" }]
 keywords = ["payroll", "testing", "qa", "property-based-testing", "hypothesis", "pytest", "overtime"]
 classifiers = [
@@ -36,7 +36,7 @@ addopts = "-ra"
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 # Naive datetimes are intentional: payroll rules work on local wall-clock time.
