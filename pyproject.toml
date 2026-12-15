@@ -24,6 +24,8 @@ dependencies = ["hypothesis>=6.100"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+# Strict document models for the Frappe HRMS integration (integrations/frappe_hrms). Not used by the core.
+frappe-hrms = ["pydantic>=2.7"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/payroll_testkit"]
