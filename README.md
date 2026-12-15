@@ -41,7 +41,7 @@ and differential testing against a small reference model do.
 | Module | What it gives you |
 |---|---|
 | `strategies` | Hypothesis generators: shifts (incl. overnight), workweeks, weeks that land within minutes of an overtime threshold |
-| `rules` | Reference overtime rules: US weekly (FLSA-style), daily tiered (e.g. 125% / 150%), fully configurable |
+| `rules` | Generic overtime blocks (ladders, daily/night norms, weekly caps, rest days & holidays) and jurisdiction packs built from them: US (FLSA-style), Israel |
 | `oracle` | `ReferenceCalculator` — a small, readable expected-pay model built from a rule |
 | `properties` | Ready checks: gross = sum of lines, net = gross − deductions, no negatives, deterministic, more work never pays less, matches oracle |
 | `diff` | Line-by-line discrepancy report (by pay code, gross, net) |
@@ -120,6 +120,36 @@ fail, which have no test yet) can stream live to [QA Console](https://github.com
 
 ![Feature coverage in QA Console](docs/screenshots/qa-console-feature-coverage.png)
 
+## Jurisdiction packs
+
+Rules are assembled from small generic blocks, so a new country is a short file, not a fork:
+
+| Block | What it models |
+|---|---|
+| `Ladder` | overtime tiers climbed in order, e.g. 2h at 125%, then 150% |
+| `FixedNorm` / `NightAwareNorm` | the day's regular minutes; a shorter norm when a shift has ≥ 2h at night |
+| `RestDays` | weekly rest days and user-supplied holidays, paid by their own ladder |
+| `TieredOvertime(weekly_regular_cap=…)` | combines them; minutes beyond the weekly cap become overtime, never counted twice |
+
+| Pack | Rule |
+|---|---|
+| `us_flsa()` | 1.5× above 40h per workweek |
+| `israel_hours_of_work(days_per_week=5)` | 8.6h/8h day, 7h night, 42h week, 125% → 150%, rest day 150% → 175% → 200% |
+
+```python
+from payroll_testkit.rules import FixedNorm, Ladder, RestDays, TieredOvertime
+from decimal import Decimal
+
+my_country = TieredOvertime(
+    norm=FixedNorm(8 * 60),
+    ladder=Ladder((None, "OT150", Decimal("1.5"))),
+    rest_days=RestDays(weekdays=frozenset({6}), ladder=Ladder((None, "SUN200", Decimal("2")))),
+    weekly_regular_cap=40 * 60,
+)
+```
+
+Every rule is property-tested: the split never loses or invents a minute, and more work never pays less.
+
 ## Rules are configurable — and not legal advice
 
 The bundled rules are simplified reference models for testing. Thresholds, multipliers and rounding
@@ -128,7 +158,8 @@ Always confirm the expected behaviour with your payroll or legal team.
 
 ## Roadmap
 
-- [ ] More rule packs (California daily overtime, night shifts, holiday premiums, proration)
+- [x] Composable rule blocks; US and Israel packs (night norm, rest days, holidays, weekly cap)
+- [ ] More rule packs (California daily overtime + 7th day, EU working-time packs, proration)
 - [ ] pytest plugin with ready-made fixtures
 - [ ] Deductions and tax-table modules
 - [ ] Evaluating AI agents that answer payroll questions against the oracle
