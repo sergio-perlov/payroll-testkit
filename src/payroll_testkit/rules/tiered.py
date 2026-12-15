@@ -68,12 +68,15 @@ class FixedNorm:
 @dataclass(frozen=True)
 class NightAwareNorm:
     """``night_minutes`` norm when the day's shifts have at least ``min_night`` clock minutes in the window
-    (default 22:00-06:00), otherwise ``day_minutes``. Night minutes are clock time; breaks are not subtracted."""
+    (default 22:00-06:00), otherwise ``day_minutes`` - or ``by_weekday[day.weekday()]`` for days listed there
+    (e.g. one shorter day in a 5-day week). The night norm wins. Night minutes are clock time; breaks are not
+    subtracted."""
 
     day_minutes: int
     night_minutes: int
     min_night: int = 120
     window: tuple[time, time] = (time(22), time(6))
+    by_weekday: dict[int, int] = field(default_factory=dict)
 
     def night_minutes_of(self, shift: Shift) -> int:
         total = 0
@@ -92,7 +95,9 @@ class NightAwareNorm:
         return self.minutes_at_night(shifts) >= self.min_night
 
     def regular_minutes(self, day: date, shifts: Sequence[Shift]) -> int:
-        return self.night_minutes if self.is_night(shifts) else self.day_minutes
+        if self.is_night(shifts):
+            return self.night_minutes
+        return self.by_weekday.get(day.weekday(), self.day_minutes)
 
 
 @dataclass(frozen=True)
